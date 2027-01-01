@@ -7,12 +7,31 @@
 | Project folders | Created and verified. |
 | Source documents and Markdown guides | Organized under the project root and `docs/`. |
 | Django and Django REST Framework | Local environment ready. Health endpoint verified. |
-| Login and staff accounts | Local superuser verified. Login, logout, separate sessions, and role lookup tested on SQLite. |
+| Login and staff accounts | Local superuser verified. Receptionist and Doctor demo logins verified on the live local queue. Login, logout, separate sessions and role lookup tested on SQLite. |
 | PostgreSQL integration | Pending coordination with the database team. |
-| OPD and appointments | First MVP module. Feature implementation pending. |
+| OPD and appointments | Local walk-in demo working: register, book, queue token, start and complete consultation. Role-specific sidebar, patient directory and completed visits verified. Doctors publish slots; patients and reception book them. In-app reminders, confirmation, cancellation and a 30-day no-show report complete the Module 01 demo on SQLite. |
+| Beds and discharge | Ward board supports admission, discharge preparation, discharge and housekeeping turnover. |
+| Pharmacy | Batch receipts and issues, expiry and low-stock alerts working locally. |
+| Reports | Daily operational metrics, JSON and CSV export working locally. |
+| Roles | Local administrator plus reception, doctor, patient, nurse, housekeeper, pharmacist and manager. |
 | React frontend | Planned after the initial backend work. |
 
 ## Work log
+
+### 2027-01-01
+
+- Published the staged SQLite backend, templates, README and docs to the team GitHub repository on `handoff/sqlite-backend` and `main`.
+- Finished Module 01 on SQLite. Applied appointments migration 0003, started the minute-based portal reminder worker, and added patient confirmation/cancellation and staff no-show analytics. All 12 Django tests passed. Verified the patient portal and no-show report via live HTTP login on port 8001.
+
+- Expanded the local MVP to four modules. Added scheduling, patient self-booking, no-show tracking, ward turnover, pharmacy batch management and daily reports, with session-protected JSON endpoints. Added sample records and five local accounts via setup_operations. Applied migrations on SQLite; shared PostgreSQL review remains pending.
+- Nine Django tests passed, including duplicate reservation, patient isolation, role restrictions, bed turnover and stock guards. Signed in over HTTP as all seven demo users and verified each workspace returned 200.
+
+- Added separate sign-in and workspace layouts, patient search and booking from the directory, queue totals, and a completed visit list scoped to the signed-in role. Split page routes by module and updated the README file guide.
+- Ran all four Django tests and checked both demo accounts against the restarted server on port 8001. Verified standalone login, role-specific navigation and completed visits.
+
+- Implemented the local outpatient presentation workflow in the patients and appointments apps, with role checks, HTML forms and a shared queue. Added one-time local demo setup and a file guide in the README.
+- Reviewed and applied the Patient and Visit migrations on SQLite. Shared PostgreSQL schema review is pending with the database team.
+- Ran all three Django tests. Verified each demo account could sign in over HTTP and see its expected actions and the synthetic visit on port 8001.
 
 ### 2026-12-01
 

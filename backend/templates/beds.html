@@ -1,0 +1,21 @@
+{% extends 'workspace.html' %}
+{% block title %}Bed board{% endblock %}
+{% block content %}
+<h1>Bed board</h1>
+<section class="panel">
+  <div class="panel-head"><h2>Wards and discharge</h2>{% if nurse %}<a class="button" href="{% url 'new_bed' %}">Add a bed</a>{% endif %}</div>
+  <table><thead><tr><th>Ward / bed</th><th>Status</th>{% if nurse %}<th>Patient</th>{% endif %}<th>Next step</th></tr></thead>
+  <tbody>{% for bed in beds %}<tr><td>{{ bed }}</td><td>{{ bed.get_state_display }}</td>
+    {% if nurse %}<td>{{ bed.patient|default:"—" }}</td>{% endif %}<td>
+    {% if bed.state == 'available' and nurse %}
+      <form method="post" action="{% url 'bed_action' bed.pk 'admit' %}">{% csrf_token %}
+        <select name="patient" required aria-label="Patient to admit"><option value="">Choose patient</option>{% for patient in patients %}<option value="{{ patient.pk }}">{{ patient }}</option>{% endfor %}</select><button>Admit</button>
+      </form>
+    {% elif bed.state == 'occupied' and nurse %}
+      <form method="post" action="{% url 'bed_action' bed.pk 'prepare' %}">{% csrf_token %}<button>Prepare discharge</button></form>
+    {% elif bed.state == 'discharge' and nurse %}
+      <form method="post" action="{% url 'bed_action' bed.pk 'discharge' %}">{% csrf_token %}<button>Confirm discharge</button></form>
+    {% elif bed.state == 'cleaning' and housekeeper %}
+      <form method="post" action="{% url 'bed_action' bed.pk 'clean' %}">{% csrf_token %}<button>Mark cleaned</button></form>
+    {% else %}—{% endif %}</td></tr>{% empty %}<tr><td colspan="4">No beds recorded.</td></tr>{% endfor %}</tbody></table>
+</section>{% endblock %}

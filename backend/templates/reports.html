@@ -1,0 +1,6 @@
+{% extends 'workspace.html' %}
+{% block title %}Daily operations{% endblock %}
+{% block content %}<h1>Daily operations</h1><section class="panel">
+<div class="panel-head"><h2>Operational report</h2><a class="button" href="{% url 'report_csv' %}">Download CSV</a></div>
+<table><tbody>{% for metric,value in metrics.items %}<tr><th>{{ metric }}</th><td>{{ value|default_if_none:"No observations" }}</td></tr>{% endfor %}</tbody></table>
+</section>{% endblock %}

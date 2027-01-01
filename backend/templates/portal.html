@@ -1,0 +1,23 @@
+{% extends 'workspace.html' %}
+{% block title %}My appointments{% endblock %}
+{% block content %}<h1>My appointments</h1>
+{% if patient %}
+{% for reminder in reminders %}
+<div class="notice" role="status">
+  <strong>Appointment reminder</strong> · Token #{{ reminder.pk }} with {{ reminder.doctor }} on {{ reminder.slot.starts_at|date:"d M, H:i" }} UTC.
+  Confirm or cancel below.
+</div>
+{% endfor %}
+<section class="panel"><h2>{{ patient.full_name }} · Visit record</h2>
+<table><thead><tr><th>Token</th><th>Doctor</th><th>Visit time (UTC)</th><th>Status</th><th>Response</th></tr></thead>
+<tbody>{% for visit in visits %}<tr><td>#{{ visit.pk }}</td><td>{{ visit.doctor }}</td>
+<td>{% if visit.slot %}{{ visit.slot.starts_at|date:"d M Y, H:i" }}{% elif visit.cancelled_slot_time %}{{ visit.cancelled_slot_time|date:"d M Y, H:i" }}{% else %}{{ visit.booked_at|date:"d M Y, H:i" }} (walk-in){% endif %}</td><td>{{ visit.get_status_display }}{% if visit.confirmed_at and visit.status == 'waiting' %} · Confirmed{% endif %}</td><td>
+{% if visit.status == 'waiting' and visit.slot and visit.slot.starts_at > now %}<form method="post" action="{% url 'visit_response' visit.pk %}">{% csrf_token %}{% if not visit.confirmed_at %}<button name="action" value="confirm">Confirm</button>{% endif %} <button name="action" value="cancel" class="quiet">Cancel appointment</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="5">No visits recorded.</td></tr>{% endfor %}</tbody></table></section>
+<section class="panel"><h2>Book an available slot</h2>
+<table><thead><tr><th>Doctor</th><th>Time (UTC)</th><th>Booking</th></tr></thead><tbody>
+{% for slot in slots %}<tr><td>{{ slot.doctor }}</td><td>{{ slot.starts_at|date:"d M Y, H:i" }}</td><td>
+<form action="{% url 'reserve_own' slot.pk %}" method="post">{% csrf_token %}<button>Book appointment</button></form></td></tr>
+{% empty %}<tr><td colspan="3">No future slots available.</td></tr>{% endfor %}</tbody></table></section>
+{% else %}<p>Ask reception to have your account linked to your patient record.</p>{% endif %}
+{% endblock %}

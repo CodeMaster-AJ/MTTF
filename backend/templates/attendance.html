@@ -1,0 +1,16 @@
+{% extends 'workspace.html' %}
+{% block title %}No-show analytics{% endblock %}
+{% block content %}
+<h1>No-show analytics</h1>
+<p>Scheduled appointments · {{ start|date:"d M Y" }} – {{ end|date:"d M Y" }} (UTC)</p>
+<section class="panel">
+  <h2>No-show rate</h2>
+  <p>{% if rate is not None %}<strong>{{ rate }}%</strong>{% else %}No recorded outcomes yet.{% endif %}</p>
+  <p>Missed appointments divided by attended plus missed appointments.</p>
+  <table><tbody>
+    <tr><th>Attended</th><td>{{ attended }}</td></tr>
+    <tr><th>Marked no-show</th><td>{{ missed }}</td></tr>
+    <tr><th>Awaiting an outcome</th><td>{{ unresolved }}</td></tr>
+  </tbody></table>
+</section>
+{% endblock %}

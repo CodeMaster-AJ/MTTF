@@ -1,0 +1,45 @@
+{% extends 'workspace.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+{% if reception or doctor %}
+  {% if counts %}
+  <div class="stats">
+    {% for label, total in counts %}<div class="stat"><small>{{ label }}</small><strong>{{ total }}</strong></div>{% endfor %}
+  </div>
+  {% endif %}
+  <section class="panel">
+    <div class="panel-head">
+      <h2>{% if history %}Consultation record{% elif reception %}Today's visits{% else %}My visits today{% endif %}</h2>
+      {% if reception and not history %}<a class="button" href="{% url 'book' %}">Book a visit</a>{% endif %}
+    </div>
+    <table>
+      <thead><tr><th>Token</th><th>Patient</th><th>Doctor</th><th>Booked (UTC)</th><th>Status</th>{% if doctor and not history %}<th>Consultation</th>{% endif %}</tr></thead>
+      <tbody>
+        {% for visit in visits %}
+        <tr>
+          <td>#{{ visit.pk }}</td><td>{{ visit.patient }}</td><td>{{ visit.doctor }}</td>
+          <td>{{ visit.booked_at|date:"d M, H:i" }}</td>
+          <td><span class="badge {{ visit.status }}">{{ visit.get_status_display }}</span></td>
+          {% if doctor and not history %}
+          <td>
+            {% if visit.status == 'waiting' or visit.status == 'in_progress' %}
+            {% if user.is_superuser or visit.doctor_id == user.pk %}
+            <form action="{% url 'advance' visit.pk %}" method="post">
+              {% csrf_token %}
+              <input type="hidden" name="current_status" value="{{ visit.status }}">
+              <button>{% if visit.status == 'waiting' %}Start consultation{% else %}Complete visit{% endif %}</button>
+            </form>
+            {% endif %}
+            {% endif %}
+          </td>
+          {% endif %}
+        </tr>
+        {% empty %}<tr><td colspan="6">{% if history %}No completed visits yet.{% else %}No visits in your queue today.{% endif %}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </section>
+{% else %}
+  <p>Ask your administrator for a Receptionist or Doctor role to access the outpatient desk.</p>
+{% endif %}
+{% endblock %}

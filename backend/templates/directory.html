@@ -1,0 +1,18 @@
+{% extends 'workspace.html' %}
+{% block title %}Patient directory{% endblock %}
+{% block content %}
+<h1>Patient directory</h1>
+<section class="panel">
+  <div class="panel-head"><h2>Registered patients</h2><a class="button" href="{% url 'register' %}">Register a patient</a></div>
+  <form class="search" method="get">
+    <label for="query">Find by name</label>
+    <div><input id="query" name="q" value="{{ query }}" type="search"><button>Search</button></div>
+  </form>
+  <table>
+    <thead><tr><th>Patient ID</th><th>Name</th><th>Booking</th></tr></thead>
+    <tbody>{% for patient in patients %}
+      <tr><td>P{{ patient.pk }}</td><td>{{ patient.full_name }}</td><td><a href="{% url 'book_patient' patient.pk %}">Book visit</a></td></tr>
+    {% empty %}<tr><td colspan="3">No patients found.</td></tr>{% endfor %}</tbody>
+  </table>
+</section>
+{% endblock %}

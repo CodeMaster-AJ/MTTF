@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Hospital sign in{% endblock %}
+{% block layout %}
+<main class="login-wrap">
+  <section class="login">
+    <strong class="brand">SHOAS</strong>
+    <p class="muted">Hospital operations</p>
+    <h1>Hospital sign in</h1>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button>Sign in</button>
+    </form>
+  </section>
+</main>
+{% endblock %}

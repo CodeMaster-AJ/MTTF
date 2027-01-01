@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block layout %}
+<div class="shell">
+  <aside>
+    <strong class="brand">SHOAS</strong>
+    <span>Hospital operations</span>
+    <nav aria-label="Staff workspace">
+      {% with current=request.resolver_match.url_name %}
+      {% if reception or doctor %}
+      <p class="group">Outpatient desk</p>
+      <a href="{% url 'queue' %}" {% if current == 'queue' %}aria-current="page"{% endif %}>Today's queue</a>
+      <a href="{% url 'schedule' %}" {% if current == 'schedule' %}aria-current="page"{% endif %}>Doctor schedules</a>
+      {% endif %}
+      {% if reception %}
+      <a href="{% url 'book' %}" {% if current == 'book' or current == 'book_patient' %}aria-current="page"{% endif %}>Book a visit</a>
+      {% endif %}
+      {% if reception or doctor %}
+      <a href="{% url 'history' %}" {% if current == 'history' %}aria-current="page"{% endif %}>Completed visits</a>
+      {% endif %}
+      {% if reception %}
+      <p class="group">Patients</p>
+      <a href="{% url 'directory' %}" {% if current == 'directory' %}aria-current="page"{% endif %}>Patient directory</a>
+      <a href="{% url 'register' %}" {% if current == 'register' %}aria-current="page"{% endif %}>Register a patient</a>
+      {% endif %}
+      {% if reception or doctor or manager %}<a href="{% url 'attendance' %}" {% if current == 'attendance' %}aria-current="page"{% endif %}>No-show analytics</a>{% endif %}
+      {% if nurse or housekeeper %}<p class="group">Ward operations</p><a href="{% url 'beds' %}">Bed board</a>{% endif %}
+      {% if pharmacist %}<p class="group">Pharmacy</p><a href="{% url 'inventory' %}">Inventory</a>{% endif %}
+      {% if manager %}<p class="group">Management</p><a href="{% url 'reports' %}">Daily report</a>{% endif %}
+      {% if user.is_superuser %}<p class="group">Administration</p><a href="{% url 'admin:index' %}">Manage staff</a>{% endif %}
+      {% if patient_role %}<p class="group">Patient services</p><a href="{% url 'portal' %}">My appointments</a>{% endif %}
+      {% endwith %}
+    </nav>
+  </aside>
+  <div>
+    <header>
+      <strong>{% if user.is_superuser %}Administration{% elif reception and doctor %}Reception and consultations{% elif reception %}Reception desk{% elif doctor %}Doctor's desk{% elif nurse %}Nursing desk{% elif housekeeper %}Housekeeping desk{% elif pharmacist %}Pharmacy desk{% elif manager %}Management desk{% elif patient_role %}Patient portal{% else %}Staff workspace{% endif %}</strong>
+      <div class="toolbar"><span>{{ user.username }}</span>
+        <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="quiet">Sign out</button></form>
+      </div>
+    </header>
+    <main>
+      {% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}

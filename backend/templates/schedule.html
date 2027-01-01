@@ -1,0 +1,11 @@
+{% extends 'workspace.html' %}
+{% block title %}Doctor schedules{% endblock %}
+{% block content %}<h1>Doctor schedules</h1><section class="panel">
+<div class="panel-head"><h2>30-minute appointments</h2>{% if doctor %}<a class="button" href="{% url 'publish' %}">Publish a slot</a>{% endif %}</div>
+<table><thead><tr><th>Start (UTC)</th><th>Doctor</th><th>Booking</th><th>Action</th></tr></thead><tbody>
+{% for slot in slots %}<tr><td>{{ slot.starts_at|date:"d M Y, H:i" }}</td><td>{{ slot.doctor }}</td><td>{% if slot.visit %}#{{ slot.visit.pk }} · {{ slot.visit.patient }} · {{ slot.visit.get_status_display }}{% if slot.visit.confirmed_at and slot.visit.status == 'waiting' %} · Confirmed{% endif %}{% else %}Unbooked{% endif %}</td><td>
+{% if reception and not slot.visit and slot.starts_at > now %}
+<form method="post" action="{% url 'reserve' slot.pk %}">{% csrf_token %}<select name="patient" required aria-label="Patient"><option value="">Choose patient</option>{% for p in patients %}<option value="{{ p.pk }}">{{ p }}</option>{% endfor %}</select><button>Reserve</button></form>
+{% elif reception and slot.visit.status == 'waiting' and slot.starts_at < now %}
+<form method="post" action="{% url 'missed' slot.pk %}">{% csrf_token %}<button>Mark no-show</button></form>
+{% endif %}</td></tr>{% empty %}<tr><td colspan="4">No slots published.</td></tr>{% endfor %}</tbody></table></section>{% endblock %}

@@ -1,0 +1,13 @@
+{% extends 'workspace.html' %}
+{% block title %}Pharmacy inventory{% endblock %}
+{% block content %}<h1>Pharmacy inventory</h1><section class="panel">
+<div class="panel-head"><h2>Medicine batches</h2><a class="button" href="{% url 'new_batch' %}">Receive a new batch</a></div>
+<table><thead><tr><th>Medicine / lot</th><th>Expiry</th><th>Units</th><th>Alerts</th><th>Stock movement</th></tr></thead>
+<tbody>{% for batch in batches %}<tr>
+<td>{{ batch.medicine }} / {{ batch.lot }}</td><td>{{ batch.expiry }}</td><td>{{ batch.quantity }}</td>
+<td>{% if batch.quantity <= batch.low_stock_level %}Low stock {% endif %}{% if batch.expiry < today %}Expired{% elif batch.expiry <= soon %}Expires within 30 days{% endif %}</td>
+<td><form method="post" action="{% url 'adjust_stock' batch.pk %}">{% csrf_token %}
+<input type="number" min="1" name="units" required aria-label="Units" placeholder="Units">
+<button name="action" value="receive">Receive</button>
+{% if batch.expiry >= today %}<button name="action" value="issue">Issue</button>{% endif %}</form></td>
+</tr>{% empty %}<tr><td colspan="5">No batches recorded.</td></tr>{% endfor %}</tbody></table></section>{% endblock %}
